@@ -5,8 +5,6 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use Illuminate\Http\Request;
-use Nette\Schema\Message;
-use ReturnTypeWillChange;
 
 class ProductController extends Controller
 {
@@ -33,7 +31,7 @@ class ProductController extends Controller
      */
     public function show(string $id)
     {
-        $data = Product::with('category')->findOrFail($id);
+        $data = Product::with('category')->find($id);
         if(!$data){
             return response()->json([
                 'message' => 'data not found'

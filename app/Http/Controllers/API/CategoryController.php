@@ -4,6 +4,7 @@ namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Http\Request;
 
 class CategoryController extends Controller
@@ -14,7 +15,7 @@ class CategoryController extends Controller
     public function index()
     {
         //
-        $data = Category::all();
+        $data = Category::with('product')->get();
         return response()->json($data);
     }
 
@@ -32,7 +33,12 @@ class CategoryController extends Controller
     public function show(string $id)
     {
         //
-        $data = Category::all();
+        $data = Category::with('product')->find($id);
+        if(!$data){
+            return response()->json([
+                'message' => 'data not found'
+            ]);
+        }
         return response()->json($data);
     }
 
