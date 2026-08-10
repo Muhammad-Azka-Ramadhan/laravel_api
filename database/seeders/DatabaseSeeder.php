@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -23,18 +24,30 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
         ]);
 
+        Category::create([
+            'id' => 1,
+            'name' => 'Komputer'
+        ]);
+        
+        Category::create([
+            'id' => 2,
+            'name' => 'Elektronik'
+        ]);
+
         Product::create([
             'name' => 'keyboard',
             'price' => 200000,
             'stock' => 20,
-            'description' => 'keyboard nomor satu'
+            'description' => 'keyboard nomor satu',
+            'category_id' => 1
         ]);
 
         Product::create([
             'name' => 'monitor',
             'price' => 450000,
             'stock' => 10,
-            'description' => 'monitor terbaik'
+            'description' => 'monitor terbaik',
+            'category_id' => 1
         ]);
     }
 }

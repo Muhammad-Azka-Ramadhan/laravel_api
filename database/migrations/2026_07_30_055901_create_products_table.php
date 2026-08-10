@@ -17,6 +17,7 @@ return new class extends Migration
             $table->integer("price");
             $table->integer("stock");
             $table->text("description");
+            $table->foreignId('category_id')->constrained('categories')->onDelete('cascade');
             $table->timestamps();
         });
     }

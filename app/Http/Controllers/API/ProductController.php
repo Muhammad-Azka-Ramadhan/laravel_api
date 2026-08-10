@@ -15,7 +15,7 @@ class ProductController extends Controller
      */
     public function index()
     {
-        $data = Product::all();
+        $data = Product::with('category')->get();
         return response()->json($data);
         //
     }
@@ -33,7 +33,7 @@ class ProductController extends Controller
      */
     public function show(string $id)
     {
-        $data = Product::find($id);
+        $data = Product::with('category')->findOrFail($id);
         if(!$data){
             return response()->json([
                 'message' => 'data not found'
