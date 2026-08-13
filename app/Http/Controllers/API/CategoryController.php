@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class CategoryController extends Controller
 {
@@ -25,6 +26,21 @@ class CategoryController extends Controller
     public function store(Request $request)
     {
         //
+        $validator = Validator::make($request->all(),[
+            "name" => "required|string|max:50"
+        ]);
+
+        if($validator->fails()){
+            return response()->json([
+                "message" => "Validation failed",
+                "errors" => $validator->errors()
+            ]);
+        }
+        $data = Category::create($validator->validate());
+        return response()->json([
+            "message" => "Category created successfully",
+            "data" => $data
+        ]);
     }
 
     /**
@@ -48,6 +64,28 @@ class CategoryController extends Controller
     public function update(Request $request, string $id)
     {
         //
+        $category = Category::findOrFail($id);
+        if(!$category){
+            return response()->json([
+                'message' => 'data not found'
+            ]);
+        }
+        $validator = Validator::make($request->all(),[
+            "name" => "required|string|max:50"
+        ]);
+
+        if($validator->fails()){
+            return response()->json([
+                "message" => "Validation failed",
+                "errors" => $validator->errors()
+            ]);
+        }
+        $category->update($validator->validated());
+
+        return response()->json([
+            "message" =>"Category updated successfully",
+            "data" => $category
+        ]);
     }
 
     /**
@@ -56,5 +94,15 @@ class CategoryController extends Controller
     public function destroy(string $id)
     {
         //
+        $category = Category::findOrFail($id);
+        if(!$category){
+            return response()->json([
+                "message" => "data not found", 
+            ]);
+        }
+        $category->delete();
+        return response()->json([
+            "message" => "Category deleted successfully",
+        ]);
     }
 }

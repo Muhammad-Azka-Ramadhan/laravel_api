@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class ProductController extends Controller
 {
@@ -24,6 +25,26 @@ class ProductController extends Controller
     public function store(Request $request)
     {
         //
+        $validator = Validator::make($request->all(),[
+            "name" => "required|string|max:50",
+            "price" => "required|integer",
+            "stock" => "required|integer",
+            "description" => "required",
+            "category_id" => "required|exists:categories,id"
+        ]);
+
+        if($validator->fails()){
+            return response()->json([
+                "message" => "Validation failed",
+                "errors" => $validator->errors()
+            ]);
+        }
+        $data = Product::create($validator->validate());
+
+        return response()->json([
+            "message" =>"Product created successfully",
+            "data" => $data
+        ]);
     }
 
     /**
@@ -35,7 +56,7 @@ class ProductController extends Controller
         if(!$data){
             return response()->json([
                 'message' => 'data not found'
-            ],404);
+            ]);
         }
         return response()->json($data);
         //
@@ -47,6 +68,32 @@ class ProductController extends Controller
     public function update(Request $request, string $id)
     {
         //
+        $product = Product::findOrFail($id);
+        if(!$product){
+            return response()->json([
+                'message' => 'data not found'
+            ]);
+        }
+        $validator = Validator::make($request->all(),[
+            "name" => "required|string|max:50",
+            "price" => "required|integer",
+            "stock" => "required|integer",
+            "description" => "required",
+            "category_id" => "required|exists:categories,id"
+        ]);
+
+        if($validator->fails()){
+            return response()->json([
+                "message" => "Validation failed",
+                "errors" => $validator->errors()
+            ]);
+        }
+        $product->update($validator->validated());
+
+        return response()->json([
+            "message" =>"Product updated successfully",
+            "data" => $product
+        ]);
     }
 
     /**
@@ -55,5 +102,15 @@ class ProductController extends Controller
     public function destroy(string $id)
     {
         //
+        $product = Product::findOrFail($id);
+        if(!$product){
+            return response()->json([
+                "message" => "data not found", 
+            ]);
+        }
+        $product->delete();
+        return response()->json([
+            "message" => "Product deleted successfully",
+        ]);
     }
 }
